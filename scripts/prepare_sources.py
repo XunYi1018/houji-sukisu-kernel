@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""将最新 SukiSU (builtin) 与 SuSFS v2.4.0 (gki-android14-6.1) 集成至小米 14 OS3.0.307.0 原厂基线 (0c3d559bcd85)。"""
+"""将最新 SukiSU (builtin) 与 SuSFS v2.4.0 (gki-android14-6.1) 集成至小米 14 OS4.0.2.0 原厂基线 (14047afecd8b)。"""
 
 import argparse
 import glob
@@ -11,8 +11,8 @@ import subprocess
 import urllib.request
 
 
-STOCK_LOCALVERSION = "-android14-11-g0c3d559bcd85-ab14529422"
-STOCK_UTS_VERSION = "#1 SMP PREEMPT Wed Dec  3 02:05:30 UTC 2025"
+STOCK_LOCALVERSION = "-android14-11-g14047afecd8b-ab16012876"
+STOCK_UTS_VERSION = "#1 SMP PREEMPT Tue Aug  4 11:44:32 UTC 2026"
 STOCK_COMPILE_BY = "build-user"
 STOCK_COMPILE_HOST = "build-host"
 
@@ -313,9 +313,10 @@ printf '%s\\n' "{STOCK_LOCALVERSION}"
         '\tutsver=$$(echo \'$(pound)\'"$(build-version)" $(smp-flag-y) $(preempt-flag-y) "$(build-timestamp)" | cut -b -64); \\\n'
         '\techo \'$(pound)\'define UTS_VERSION \\""$${utsver}"\\"'
     )
+    uts_ver_make = STOCK_UTS_VERSION.replace("#", "$(pound)", 1)
     new_filechk = (
         'filechk_uts_version = \\\n'
-        '\tprintf \'%s\\n\' \'$(pound)define UTS_VERSION "$(pound)1 SMP PREEMPT Wed Dec  3 02:05:30 UTC 2025"\''
+        f"\tprintf '%s\\n' '$(pound)define UTS_VERSION \"{uts_ver_make}\"'"
     )
     if old_filechk not in imk:
         raise RuntimeError("init/Makefile filechk_uts_version block did not match expected template")
@@ -332,7 +333,7 @@ def configure_kernel(common_dir: str) -> None:
 
     additions = [
         "",
-        "# SukiSU (builtin) + SuSFS v2.4.0 for houji OS3.0.307.0",
+        "# SukiSU (builtin) + SuSFS v2.4.0 for houji OS4.0.2.0",
         "CONFIG_KSU=y",
         "CONFIG_KSU_FEATURE_ADBROOT=y",
         "# CONFIG_KSU_DEBUG is not set",
@@ -404,7 +405,7 @@ def main() -> None:
     configure_kernel(common_dir)
     head_sha = commit_clean_tree(
         common_dir,
-        f"houji OS3.0.307.0: integrate SukiSU {ksu_version_full} and SUSFS {susfs_ver}",
+        f"houji OS4.0.2.0: integrate SukiSU {ksu_version_full} and SUSFS {susfs_ver}",
     )
 
     out_env = os.environ.get("GITHUB_ENV")
